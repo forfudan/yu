@@ -10,7 +10,8 @@ import Train from "@/train/CharTrain.vue"
 import ZigenMap from "@/zigen/ZigenMap.vue"
 </script>
 <div class="zigen-font">
-<Train name="light" chaifenUrl="/chaifen_zhu.csv" zigenUrl="/zigen-light.csv" :range="[0,500]" rule="light" />
+<Train
+  legacy="light_char_0_500" name="light" chaifenUrl="/chaifen_zhu.csv" zigenUrl="/zigen-light.csv" :range="[0,500]" rule="light" />
 </div>
 
 <ZigenMap :default-scheme="'light'" column-min-width="1.5rem" />

@@ -1,0 +1,505 @@
+/**
+ * trainTheme.css — 三個練習共用的樣式
+ *
+ * 全頁只有 .tr-board 一個框，板內只有兩條線：狀態底下的進度線、操作上面的分隔線。
+ * 其餘靠字號、墨色與留白分層。
+ *
+ * 顏色一律走網站的 --vp-c-* 變量。要讀的小字最淡用 text-2；
+ * text-3 的對比度不到 4.5，只給走馬燈的兩側與輸入格的邊框。
+ *
+ * 類名一律帶 tr- 前綴：站內載入了 daisyUI，裸的 .stats、.btn、.card 都會撞上。
+ * 元素多用 div／span：.vp-doc 給 p、h2、code、summary 都加了自己的邊距與字號。
+ */
+
+.tr {
+  /* 頁面把組件包在 .zigen-font 裏，界面文字要拉回網站的正文字體 */
+  font-family: var(--vp-font-family-base);
+  max-width: 44rem;
+  margin: 1.5rem auto 2.5rem;
+  color: var(--vp-c-text-1);
+}
+
+/* 字根與例字。字體串用站內 fonts.css 的 .zigen-font。 */
+.tr .zigen-font {
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+/* 天碼的字根在它自己的字體裏，外層頁面用 .zigen-font-tianma 標明 */
+.zigen-font-tianma .tr .zigen-font {
+  font-family: 'Noto Serif SC', 'Noto Serif TC', 'Yuji Hentaigana Akari', 'tianma-font',
+    'WenJinMinchoP2', 'TH-Tshyn-P2', 'TH-Tshyn-P0', 'TH-Tshyn-P1', 'TH-Tshyn-P16',
+    'Songti SC', 'Source Han Serif SC', STSong, SimSun, PMingLiU, serif;
+}
+
+.tr-board {
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 12px;
+  background: var(--vp-c-bg-elv);
+}
+
+.tr-status {
+  padding: 4rem 1rem;
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--vp-c-text-2);
+}
+
+.tr-status--error { color: var(--vp-c-red-1); }
+
+/* ───────────────────────── 狀態與進度 ───────────────────────── */
+
+.tr-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 1rem;
+  padding: 0.7rem 1.25rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--vp-c-text-2);
+}
+
+.tr-bar b,
+.tr-sum b,
+.tr-done__nums b {
+  font-weight: 600;
+  color: var(--vp-c-text-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.tr-bar__mode {
+  font-weight: 600;
+  color: var(--vp-c-brand-1);
+}
+
+.tr-bar__right {
+  display: flex;
+  gap: 1rem;
+  margin-left: auto;
+}
+
+.tr-track {
+  height: 2px;
+  background: var(--vp-c-divider);
+}
+
+.tr-track__fill {
+  height: 100%;
+  background: var(--vp-c-brand-1);
+  transition: width 0.3s ease;
+}
+
+.tr-track__fill--done { background: var(--vp-c-green-1); }
+
+/* ───────────────────────── 走馬燈 ───────────────────────── */
+
+.tr-reel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) fit-content(60%) minmax(0, 1fr);
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.1rem 0 0;
+  white-space: nowrap;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+}
+
+.tr-reel__side {
+  display: flex;
+  gap: 1.5rem;
+  overflow: hidden;
+  font-size: 1.0625rem;
+  color: var(--vp-c-text-3);
+}
+
+.tr-reel__side > span { flex: 0 0 auto; }
+
+.tr-reel__side--before { justify-content: flex-end; }
+
+.tr-reel__now {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 1.375rem;
+  letter-spacing: 0.12em;
+  /* 末字後面也帶一份字距，補回來纔是真居中 */
+  margin-right: -0.12em;
+}
+
+/* ───────────────────────── 題面 ───────────────────────── */
+
+.tr-julei {
+  padding: 1.1rem 1rem 0;
+  text-align: center;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--vp-c-text-2);
+}
+
+.tr-stage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem clamp(0.75rem, 4vw, 2rem);
+  min-height: 9.5rem;
+  padding: 1.25rem 0.875rem;
+}
+
+.tr-glyph {
+  font-size: clamp(4.5rem, 17vw, 7rem);
+  transition: color 0.2s ease;
+}
+
+.tr-glyph--wrong { color: var(--vp-c-red-1); }
+
+/* 一組最多有二十四個字根，所以一定要能換行，字號跟着個數（--n）縮 */
+.tr-roots {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1rem clamp(1rem, 3vw, 2rem);
+}
+
+.tr-root {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.tr-root__glyph {
+  font-size: clamp(2.125rem, calc(17rem / var(--n, 3)), 4.5rem);
+  transition: color 0.2s ease;
+}
+
+.tr-root__glyph--wrong { color: var(--vp-c-red-1); }
+
+.tr-root__sample {
+  font-size: 0.875rem;
+  letter-spacing: 0.05em;
+  color: var(--vp-c-text-2);
+}
+
+/* ───────────────────────── 輸入 ───────────────────────── */
+
+.tr-input-row {
+  display: flex;
+  justify-content: center;
+  padding: 0 1rem 1.25rem;
+}
+
+.tr-cells {
+  display: inline-flex;
+  gap: 4px;
+}
+
+/* .vp-doc 的重置把 input 的邊框去掉了，這裏要寫全 */
+.tr .tr-cell {
+  width: 26px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--vp-c-text-3);
+  border-radius: 4px;
+  outline: none;
+  background: transparent;
+  color: var(--vp-c-text-1);
+  font-family: var(--vp-font-family-mono);
+  /* 小於 16px 時 iOS 聚焦會把整頁放大 */
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  caret-color: transparent;
+}
+
+.tr .tr-cells--lg .tr-cell {
+  width: 38px;
+  height: 46px;
+  font-size: 1.375rem;
+}
+
+/* 揭示答案時，編碼直接淡淡地寫在格子裏，照着打就行 */
+.tr .tr-cell::placeholder {
+  color: var(--vp-c-text-2);
+  font-weight: 400;
+  opacity: 1;
+}
+
+.tr .tr-cell:focus {
+  border-color: var(--vp-c-brand-1);
+  box-shadow: inset 0 0 0 1px var(--vp-c-brand-1);
+}
+
+.tr .tr-cells--correct .tr-cell {
+  border-color: var(--vp-c-green-1);
+  background: var(--vp-c-green-soft);
+  color: var(--vp-c-green-1);
+}
+
+.tr .tr-cells--wrong .tr-cell { border-color: var(--vp-c-red-1); }
+
+.tr .tr-cells--wrong .tr-cell:focus { box-shadow: inset 0 0 0 1px var(--vp-c-red-1); }
+
+/* 答案長度不定的練習用一整條輸入線，不分格，免得洩露長度 */
+.tr .tr-input {
+  width: 11rem;
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  border-bottom: 2px solid var(--vp-c-text-3);
+  border-radius: 0;
+  outline: none;
+  background: transparent;
+  color: var(--vp-c-text-1);
+  font-family: var(--vp-font-family-mono);
+  font-size: 1.375rem;
+  line-height: 1.5;
+  text-align: center;
+  letter-spacing: 0.1em;
+}
+
+.tr .tr-input::placeholder {
+  color: var(--vp-c-text-2);
+  font-size: 1rem;
+  opacity: 1;
+}
+
+.tr .tr-input:focus { border-bottom-color: var(--vp-c-brand-1); }
+
+.tr .tr-input--wrong,
+.tr .tr-input--wrong:focus { border-bottom-color: var(--vp-c-red-1); }
+
+/* 高度常留，揭示答案時版面不跳 */
+.tr-answer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0 1rem;
+  min-height: 1.75rem;
+  margin-top: -0.5rem;
+  padding: 0 1rem 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.75rem;
+  color: var(--vp-c-text-2);
+}
+
+.tr-code {
+  font-family: var(--vp-font-family-mono);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--vp-c-brand-1);
+}
+
+/* ───────────────────────── 音托與提示 ───────────────────────── */
+
+.tr-tuo {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.15rem 1.25rem;
+  padding: 0 1rem 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.7;
+  color: var(--vp-c-text-2);
+}
+
+/* 一條註解自成一塊，要折行就整塊折，看得出哪條歸哪個字根 */
+.tr-tuo__item {
+  max-width: 100%;
+  text-align: center;
+}
+
+.tr-tuo__zi {
+  margin-right: 0.35em;
+  font-size: 1rem;
+  color: var(--vp-c-text-1);
+}
+
+.tr-hint {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 1rem;
+  padding: 0 1rem 1rem;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--vp-c-text-2);
+}
+
+.tr-hint__wrong { color: var(--vp-c-red-1); }
+
+/* ───────────────────────── 操作 ───────────────────────── */
+
+.tr-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.25rem;
+  padding: 0.35rem 0.625rem;
+  border-top: 1px solid var(--vp-c-divider);
+}
+
+.tr-act {
+  min-height: 32px;
+  padding: 0 0.625rem;
+  border-radius: 6px;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--vp-c-text-2);
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.tr-act:hover { color: var(--vp-c-brand-1); }
+
+.tr-act:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: -2px;
+}
+
+.tr-act--danger:hover { color: var(--vp-c-red-1); }
+
+.tr-act--end { margin-left: auto; }
+
+.tr-act--primary,
+.tr-act--primary:hover {
+  background: var(--vp-c-brand-1);
+  color: var(--vp-c-bg);
+  font-weight: 600;
+}
+
+.tr-act--primary:hover { opacity: 0.88; }
+
+.tr-act--primary:focus-visible { outline-offset: 2px; }
+
+/* ───────────────────────── 結束頁 ───────────────────────── */
+
+.tr-done {
+  padding: 3rem 1.25rem 2.5rem;
+  text-align: center;
+}
+
+.tr-done__title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.tr-done__nums {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.15rem 1.25rem;
+  margin-top: 0.5rem;
+  font-size: 0.9375rem;
+  color: var(--vp-c-text-2);
+}
+
+.tr-done__text {
+  margin-top: 1.5rem;
+  font-size: 0.875rem;
+  line-height: 1.8;
+  text-wrap: balance;
+  color: var(--vp-c-text-2);
+}
+
+.tr-foot--done {
+  justify-content: center;
+  gap: 0.5rem;
+  padding-block: 0.75rem;
+}
+
+.tr-foot--done .tr-act {
+  min-height: 40px;
+  padding-inline: 1.25rem;
+  font-size: 0.875rem;
+}
+
+/* ───────────────────────── 板外 ───────────────────────── */
+
+.tr-note,
+.tr-sum {
+  margin-top: 0.9rem;
+  padding-inline: 1.25rem;
+  font-size: 0.8125rem;
+  line-height: 1.8;
+  color: var(--vp-c-text-2);
+}
+
+.tr-sum__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 1.1rem;
+}
+
+.tr-sum__zi {
+  font-size: 1rem;
+  color: var(--vp-c-text-1);
+}
+
+/* ───────────────────────── 對話框 ───────────────────────── */
+
+.tr-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgb(0 0 0 / 0.45);
+}
+
+.tr-dialog__box {
+  width: min(24rem, 100%);
+  padding: 1.25rem;
+  border-radius: 12px;
+  background: var(--vp-c-bg-elv);
+}
+
+.tr-dialog__t { font-weight: 600; }
+
+.tr-dialog__d {
+  margin: 0.4rem 0 1rem;
+  font-size: 0.875rem;
+  line-height: 1.7;
+  color: var(--vp-c-text-2);
+}
+
+.tr-dialog__row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.tr-dialog .tr-act--danger { color: var(--vp-c-red-1); }
+
+/* ───────────────────────── 手機 ───────────────────────── */
+
+@media (max-width: 480px) {
+  .tr-bar {
+    gap: 0.15rem 0.75rem;
+    padding-inline: 1rem;
+  }
+  .tr-bar__right { gap: 0.75rem; }
+  .tr-bar__speed { display: none; }
+  .tr-reel,
+  .tr-reel__side { gap: 1rem; }
+  .tr .tr-cell { width: 24px; }
+  .tr-act { min-height: 44px; }
+  .tr-foot { padding: 0 0.375rem; }
+  .tr-foot--done { padding-block: 0.75rem; }
+  .tr-note,
+  .tr-sum { padding-inline: 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tr-track__fill,
+  .tr-glyph,
+  .tr-root__glyph,
+  .tr-act { transition: none; }
+}

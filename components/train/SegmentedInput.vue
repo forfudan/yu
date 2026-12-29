@@ -11,7 +11,7 @@
     https://zigen-trainer.hch12907.dev/ (https://github.com/hch12907/zigen-trainer)
 -->
 <script setup lang="ts">
-import { ref, computed, watch } from "vue";
+import { ref, computed } from "vue";
 
 const p = withDefaults(defineProps<{
     /** 編碼長度（格子數） */
@@ -22,12 +22,15 @@ const p = withDefaults(defineProps<{
     status?: 'idle' | 'correct' | 'wrong';
     /** 是否禁用 */
     disabled?: boolean;
-    /** 格子尺寸：xs 緊湊 / sm 手機 / md 桌面 */
-    size?: 'xs' | 'sm' | 'md';
+    /** 大格子，整組只有一個輸入框時用 */
+    large?: boolean;
+    /** 揭示的答案，淡淡地寫在還沒填的格子裏 */
+    hint?: string;
 }>(), {
     status: 'idle',
     disabled: false,
-    size: 'md',
+    large: false,
+    hint: '',
 });
 
 const emit = defineEmits<{
@@ -42,7 +45,10 @@ const cellRefs = ref<(HTMLInputElement | null)[]>([]);
 
 // 將 modelValue 拆成字元陣列，補齊到 length
 const chars = computed(() => {
-    const arr = Array.from(p.modelValue);
+    // modelValue 可能是 undefined：父組件換到一道字根更多的題時，inputs 陣列
+    // 還沒補齊，第 n 格綁到的就是空檔。Array.from(undefined) 會直接拋，
+    // 而且是在渲染中拋，整張卡片都畫不出來。
+    const arr = Array.from(p.modelValue ?? '');
     while (arr.length < p.length) arr.push('');
     return arr.slice(0, p.length);
 });
@@ -133,34 +139,13 @@ function onPaste(e: ClipboardEvent, i: number) {
     focusCell(Math.min(pos, p.length - 1));
 }
 
-// 當外部清空 modelValue 時，焦點回到第一格
-watch(() => p.modelValue, (val) => {
-    if (val === '') {
-        // 由父組件決定是否聚焦，這裡不主動搶焦點
-    }
-});
-
-const cellClass = computed(() => {
-    switch (p.size) {
-        case 'xs': return 'w-5 h-7 text-sm';
-        case 'sm': return 'w-7 h-9 text-lg';
-        default: return 'w-10 h-12 text-2xl';
-    }
-});
 </script>
 
 <template>
-    <div class="inline-flex gap-1">
-        <input v-for="(ch, i) in chars" :key="i" ref="cellRefs" type="text" inputmode="text"
+    <div class="tr-cells" :class="[`tr-cells--${status}`, { 'tr-cells--lg': large }]">
+        <input v-for="(ch, i) in chars" :key="i" ref="cellRefs" type="text" inputmode="text" class="tr-cell"
             autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" :value="ch"
-            :disabled="disabled" :class="[
-                'text-center font-mono font-bold rounded-md border-2 outline-none transition-all duration-200 caret-transparent',
-                cellClass,
-                {
-                    'border-red-400 bg-red-50 text-red-600 focus:ring-2 focus:ring-red-300 dark:border-red-600 dark:bg-red-900/20 dark:text-red-300': status === 'wrong',
-                    'border-green-400 bg-green-50 text-green-700 focus:ring-2 focus:ring-green-300 dark:border-green-600 dark:bg-green-900/20 dark:text-green-300': status === 'correct',
-                    'border-gray-300 bg-white text-gray-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 dark:focus:border-blue-400 dark:focus:ring-blue-900/40': status === 'idle',
-                }
-            ]" @input="onInput($event, i)" @keydown="onKeydown($event, i)" @paste="onPaste($event, i)" />
+            :placeholder="hint[i] ?? ''" :aria-label="`編碼第 ${i + 1} 碼`" :disabled="disabled"
+            @input="onInput($event, i)" @keydown="onKeydown($event, i)" @paste="onPaste($event, i)" />
     </div>
 </template>

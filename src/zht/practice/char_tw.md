@@ -10,7 +10,8 @@ import Train from "@/train/CharTrain.vue"
 import ZigenMap from "@/zigen/ZigenMap.vue"
 </script>
 <div class="zigen-font">
-<Train name="star" chaifenUrl="/chaifen_tw.csv" zigenUrl="/zigen-star.csv" :range="[0,1000]" rule="star" />
+<Train
+  legacy="star_char_0_1000" name="star" chaifenUrl="/chaifen_tw.csv" zigenUrl="/zigen-star.csv" :range="[0,1000]" rule="star" />
 </div>
 
 <ZigenMap :default-scheme="'star'" column-min-width="1.5rem" />

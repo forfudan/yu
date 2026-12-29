@@ -11,7 +11,8 @@ import ZigenMap from "@/zigen/ZigenMap.vue"
 </script>
 
 <div class="zigen-font">
-<Train name="joy"  chaifenUrl="/chaifen.csv" zigenUrl="/zigen-joy.csv" :range="[0,500]" rule="joy" />
+<Train
+  legacy="joy_char_0_500" name="joy"  chaifenUrl="/chaifen.csv" zigenUrl="/zigen-joy.csv" :range="[0,500]" rule="joy" />
 </div>
 
 <ZigenMap :default-scheme="'joy'" column-min-width="1.5rem" />
