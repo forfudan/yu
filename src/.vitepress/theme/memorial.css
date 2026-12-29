@@ -1,12 +1,14 @@
 /* 悼念 朱邦復 先生（1937–2026）。
  *
- * 全站轉為灰度。移除方法：刪掉 theme/index.ts 裏 `import './memorial.css'` 那一行。
+ * 只有首頁（簡、繁）轉為灰度，其餘頁面照常有色：字根圖要靠顏色分辨。
+ * .VPHome 只在 layout: home 的頁面上存在，站內跳轉時隨之增減。
+ * 移除方法：刪掉 theme/index.ts 裏 `import './memorial.css'` 那一行。
  *
  * filter 下在根元素 html 上：CSS Filter Effects 規定根元素的 filter 不生成
  * 包含塊，所以導航欄與側邊欄的 position: fixed 不受影響。下在 body 或
  * #app 上則會把它們變成隨頁面滾動。
  */
-html {
+html:has(.VPHome) {
   /* !important：大觀頁的 Genealogy.vue 有七十六條 `:global(.dark) X`，
    * Vue 的 scoped 編譯會把它們統統編成裸的 `.dark {...}`，落在 <html class="dark"> 上，
    * 其中一條帶 filter: drop-shadow(...)，權重高過 html，會把灰度頂掉。 */
@@ -16,15 +18,13 @@ html {
 /* custom.css 在深色模式給 logo 下了 `filter: none !important`（為 CDN 的透明度問題），
  * 同一段又用 translateZ(0) ＋ backface-visibility 把它提成獨立合成層，
  * 兩者合起來讓這幾張圖不吃根元素的濾鏡。這裏明確把灰度加回去。
- * 選擇器與 custom.css 同權重，靠排在它後面取勝。 */
-.VPImage.logo,
-.VPNavBarTitle .VPImage,
-.VPNavBarTitle .logo,
-img[src*="logo"],
-.dark .VPImage.logo,
-.dark .VPNavBarTitle .VPImage,
-.dark .VPNavBarTitle .logo,
-.dark img[src*="logo"] {
+ * 選擇器權重高過 custom.css 那幾條。 */
+html:has(.VPHome) :is(
+  .VPImage.logo,
+  .VPNavBarTitle .VPImage,
+  .VPNavBarTitle .logo,
+  img[src*="logo"]
+) {
   filter: grayscale(100%) !important;
 }
 
